@@ -1,0 +1,1616 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>NOVEMBER TEST – FLYERS</title>
+  <style>
+    /* ==========================================================================
+       1. CÀI ĐẶT BIẾN MÀU SẮC & KIỂU CHỮ CHUẨN (TỐI ƯU NHÚNG GOOGLE SITES)
+       ========================================================================== */
+    :root {
+      --bg-page: #f8f9fa;
+      --bg-card: #ffffff;
+      --primary-title: #1e3a8a;
+      --primary-btn: #2563eb;
+      --primary-btn-hover: #1d4ed8;
+      --text-main: #1f2937;
+      --text-muted: #4b5563;
+      --border-light: #e5e7eb;
+      --hover-option: #eff6ff;
+      --selected-border: #2563eb;
+      --selected-bg: #dbeafe;
+      --correct-border: #16a34a;
+      --correct-bg: #f0fdf4;
+      --wrong-border: #dc2626;
+      --wrong-bg: #fef2f2;
+      --warning-bg: #dc2626;
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Chống bôi đen sao chép toàn trang */
+    body {
+      font-family: 'Segoe UI', Roboto, Arial, sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.6;
+      padding: 20px 14px 60px;
+      user-select: none;
+      -webkit-user-select: none;
+      -moz-user-select: none;
+      -ms-user-select: none;
+    }
+
+    /* Cho phép thao tác văn bản bên trong các ô nhập liệu */
+    input[type="text"] {
+      user-select: text;
+      -webkit-user-select: text;
+      -moz-user-select: text;
+      -ms-user-select: text;
+    }
+
+    /* ==========================================================================
+       2. ĐỒNG HỒ ĐẾM NGƯỢC CỐ ĐỊNH (STICKY / FIXED TIMER)
+       ========================================================================== */
+    .timer-badge {
+      position: fixed;
+      top: 16px;
+      right: 16px;
+      z-index: 9999;
+      background-color: var(--primary-title);
+      color: #ffffff;
+      padding: 10px 18px;
+      border-radius: 999px;
+      font-size: 16px;
+      font-weight: 700;
+      box-shadow: 0 4px 12px rgba(30, 58, 138, 0.25);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      transition: background-color 0.3s ease, transform 0.2s ease;
+    }
+
+    .timer-badge.warning {
+      background-color: var(--warning-bg);
+      box-shadow: 0 4px 14px rgba(220, 38, 38, 0.4);
+      animation: pulseWarning 1.2s infinite;
+    }
+
+    @keyframes pulseWarning {
+      0%, 100% { transform: scale(1); }
+      50% { transform: scale(1.04); }
+    }
+
+    /* ==========================================================================
+       3. KHUNG NỘI DUNG CHÍNH & HEADER BÀI KIỂM TRA
+       ========================================================================== */
+    .container {
+      max-width: 880px;
+      margin: 0 auto;
+      background-color: var(--bg-card);
+      border-radius: 12px;
+      box-shadow: 0 4px 20px rgba(0, 0, 0, 0.06);
+      padding: 32px 28px;
+    }
+
+    .test-header {
+      text-align: center;
+      border-bottom: 2px solid var(--border-light);
+      padding-bottom: 24px;
+      margin-bottom: 28px;
+    }
+
+    .test-title {
+      color: var(--primary-title);
+      font-size: 28px;
+      font-weight: 800;
+      text-transform: uppercase;
+      letter-spacing: 0.5px;
+      margin-bottom: 8px;
+    }
+
+    .test-subtitle {
+      color: var(--text-muted);
+      font-size: 15px;
+      margin-bottom: 20px;
+    }
+
+    .student-info-box {
+      max-width: 480px;
+      margin: 0 auto;
+      text-align: left;
+    }
+
+    .student-info-box label {
+      display: block;
+      font-weight: 600;
+      font-size: 15px;
+      margin-bottom: 6px;
+      color: var(--text-main);
+    }
+
+    .student-info-box label span {
+      color: #dc2626;
+    }
+
+    .student-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .student-input:focus {
+      border-color: var(--primary-btn);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .student-input:disabled {
+      background-color: #f1f5f9;
+      color: #475569;
+      cursor: not-allowed;
+    }
+
+    /* Bảng điểm tổng kết (Ẩn mặc định, hiện sau khi nộp bài) */
+    .score-board {
+      display: none;
+      margin-top: 22px;
+      background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+      border: 2px solid var(--primary-btn);
+      border-radius: 12px;
+      padding: 20px;
+      text-align: center;
+    }
+
+    .score-board.visible {
+      display: block;
+    }
+
+    .score-board h2 {
+      color: var(--primary-title);
+      font-size: 20px;
+      margin-bottom: 8px;
+      text-transform: uppercase;
+    }
+
+    .score-student-name {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 6px;
+    }
+
+    .score-value {
+      font-size: 28px;
+      font-weight: 800;
+      color: var(--primary-btn);
+    }
+
+    /* ==========================================================================
+       4. PHÂN PHẦN (PART) & ĐOẠN VĂN BÀI ĐỌC HIỂU (READING PASSAGE)
+       ========================================================================== */
+    .part-section {
+      margin-bottom: 34px;
+    }
+
+    .part-header {
+      background-color: #eff6ff;
+      border-left: 5px solid var(--primary-title);
+      padding: 12px 16px;
+      border-radius: 0 8px 8px 0;
+      margin-bottom: 18px;
+    }
+
+    .part-header h3 {
+      color: var(--primary-title);
+      font-size: 18px;
+      font-weight: 700;
+    }
+
+    .part-instruction {
+      font-size: 15px;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    /* Đoạn văn bài đọc hiểu: Cỡ chữ lớn hơn câu hỏi ~2 cỡ (18.5px), giãn dòng thoáng 1.7 */
+    .reading-passage {
+      background-color: #f8fafc;
+      border: 1px solid #cbd5e1;
+      border-radius: 10px;
+      padding: 20px 22px;
+      margin-bottom: 20px;
+      font-size: 18.5px;
+      line-height: 1.7;
+      color: #111827;
+    }
+
+    /* ==========================================================================
+       5. THẺ CÂU HỎI (QUESTION CARD) & CÁC LỰA CHỌN
+       ========================================================================== */
+    .question-card {
+      background-color: #ffffff;
+      border: 1.5px solid var(--border-light);
+      border-radius: 10px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      transition: border-color 0.25s, background-color 0.25s;
+    }
+
+    .question-card.correct {
+      border-color: var(--correct-border);
+      background-color: var(--correct-bg);
+    }
+
+    .question-card.incorrect {
+      border-color: var(--wrong-border);
+      background-color: var(--wrong-bg);
+    }
+
+    .question-text {
+      font-size: 16px;
+      font-weight: 600;
+      color: var(--text-main);
+      margin-bottom: 14px;
+    }
+
+    .question-number {
+      color: var(--primary-title);
+      font-weight: 700;
+    }
+
+    /* Lựa chọn trắc nghiệm dạng thẻ bấm rộng rãi */
+    .options-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 10px;
+    }
+
+    @media (min-width: 640px) {
+      .options-grid.two-cols {
+        grid-template-columns: 1fr 1fr;
+      }
+    }
+
+    .option-label {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 15px;
+      border: 1.5px solid var(--border-light);
+      border-radius: 8px;
+      background-color: #ffffff;
+      cursor: pointer;
+      font-size: 15.5px;
+      transition: background-color 0.18s, border-color 0.18s;
+    }
+
+    .option-label:hover:not(.disabled) {
+      background-color: var(--hover-option);
+      border-color: #93c5fd;
+    }
+
+    .option-label.selected {
+      border-color: var(--selected-border);
+      background-color: var(--selected-bg);
+      font-weight: 600;
+    }
+
+    .option-label.disabled {
+      cursor: not-allowed;
+      opacity: 0.92;
+    }
+
+    .option-label input[type="radio"] {
+      accent-color: var(--primary-btn);
+      width: 18px;
+      height: 18px;
+      cursor: pointer;
+      flex-shrink: 0;
+    }
+
+    .option-label input[type="radio"]:disabled {
+      cursor: not-allowed;
+    }
+
+    /* Ô nhập câu trả lời tự luận (Sắp xếp từ) */
+    .text-answer-input {
+      width: 100%;
+      padding: 12px 14px;
+      font-size: 16px;
+      border: 1.5px solid #cbd5e1;
+      border-radius: 8px;
+      background-color: #ffffff;
+      color: var(--text-main);
+      outline: none;
+      transition: border-color 0.2s, box-shadow 0.2s;
+    }
+
+    .text-answer-input:focus {
+      border-color: var(--primary-btn);
+      box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.15);
+    }
+
+    .text-answer-input:disabled {
+      background-color: #f8fafc;
+      cursor: not-allowed;
+    }
+
+    /* ==========================================================================
+       6. KHUNG GIẢI THÍCH CHI TIẾT SAU KHI NỘP BÀI
+       ========================================================================== */
+    .explanation-box {
+      display: none;
+      margin-top: 14px;
+      padding: 14px 16px;
+      background-color: #ffffff;
+      border-left: 4px solid var(--primary-btn);
+      border-radius: 6px;
+      font-size: 14.5px;
+      line-height: 1.6;
+      color: #334155;
+      box-shadow: 0 1px 4px rgba(0, 0, 0, 0.04);
+    }
+
+    .question-card.correct .explanation-box {
+      border-left-color: var(--correct-border);
+    }
+
+    .question-card.incorrect .explanation-box {
+      border-left-color: var(--wrong-border);
+    }
+
+    .explanation-box.visible {
+      display: block;
+    }
+
+    .exp-status {
+      font-weight: 700;
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+
+    .exp-status.ok {
+      color: var(--correct-border);
+    }
+
+    .exp-status.no {
+      color: var(--wrong-border);
+    }
+
+    .exp-answer {
+      font-weight: 700;
+      color: var(--primary-title);
+      margin-bottom: 6px;
+    }
+
+    .exp-list {
+      margin-left: 18px;
+    }
+
+    .exp-list li {
+      margin-bottom: 4px;
+    }
+
+    /* ==========================================================================
+       7. NÚT NỘP BÀI CUỐI TRANG
+       ========================================================================== */
+    .submit-wrapper {
+      text-align: center;
+      margin-top: 32px;
+      padding-top: 20px;
+      border-top: 2px solid var(--border-light);
+    }
+
+    .submit-btn {
+      background-color: var(--primary-btn);
+      color: #ffffff;
+      border: none;
+      border-radius: 10px;
+      padding: 15px 34px;
+      font-size: 17px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      cursor: pointer;
+      box-shadow: 0 4px 12px rgba(37, 99, 235, 0.25);
+      transition: background-color 0.2s, transform 0.15s;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      background-color: var(--primary-btn-hover);
+      transform: translateY(-1px);
+    }
+
+    .submit-btn:disabled {
+      background-color: #94a3b8;
+      box-shadow: none;
+      cursor: not-allowed;
+    }
+
+    @media (max-width: 600px) {
+      .container {
+        padding: 20px 14px;
+      }
+      .test-title {
+        font-size: 22px;
+      }
+      .timer-badge {
+        top: 10px;
+        right: 10px;
+        padding: 8px 14px;
+        font-size: 14px;
+      }
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;" oncopy="return false;" oncut="return false;" onpaste="return false;">
+
+  <!-- Đồng hồ đếm ngược cố định góc trên bên phải -->
+  <div id="timerBadge" class="timer-badge" aria-live="polite">
+    <span>⏱ Thời gian:</span>
+    <span id="timerDisplay">45:00</span>
+  </div>
+
+  <!-- Khung nội dung bài kiểm tra -->
+  <div class="container">
+    <header class="test-header">
+      <h1 class="test-title">NOVEMBER TEST – FLYERS</h1>
+      <p class="test-subtitle">Thời gian làm bài: 45 phút &bull; Tổng số câu: 50 câu</p>
+
+      <div class="student-info-box">
+        <label for="studentName">Họ và tên học sinh <span>(*)</span></label>
+        <input
+          type="text"
+          id="studentName"
+          class="student-input"
+          placeholder="Nhập đầy đủ họ và tên của em..."
+          autocomplete="off"
+        />
+      </div>
+
+      <!-- Bảng điểm tổng kết (Ẩn mặc định, hiện sau khi nộp bài) -->
+      <div id="scoreBoard" class="score-board">
+        <h2>KẾT QUẢ BÀI KIỂM TRA</h2>
+        <div id="resultStudentName" class="score-student-name"></div>
+        <div id="resultScore" class="score-value"></div>
+      </div>
+    </header>
+
+    <!-- Khu vực hiển thị câu hỏi được render động từ dữ liệu chuẩn -->
+    <main id="quizContainer"></main>
+
+    <!-- Nút nộp bài -->
+    <div class="submit-wrapper">
+      <button type="button" id="submitBtn" class="submit-btn">
+        NỘP BÀI VÀ XEM KẾT QUẢ
+      </button>
+    </div>
+  </div>
+
+  <script>
+    /* ==========================================================================
+       1. CHỐNG SAO CHÉP & CHẶN TỔ HỢP PHÍM BẢO MẬT
+       ========================================================================== */
+    document.addEventListener('keydown', function (e) {
+      const key = e.key.toLowerCase();
+      if ((e.ctrlKey || e.metaKey) && ['c', 'v', 'x', 'a', 'u'].includes(key)) {
+        e.preventDefault();
+        return false;
+      }
+    });
+
+    /* ==========================================================================
+       2. DỮ LIỆU ĐỀ BÀI, ĐÁP ÁN VÀ GIẢI THÍCH CHI TIẾT (ĐẦY ĐỦ 50 CÂU)
+       ========================================================================== */
+    const STORAGE_KEY = 'november_test_flyers_progress_v1';
+    const TOTAL_SECONDS = 45 * 60; // 45 phút
+
+    const quizSections = [
+      {
+        partTitle: 'Part 1: Vocabulary – Read and choose the correct word',
+        instruction: 'Read the definition and choose the correct word.',
+        questions: [
+          {
+            id: 1,
+            type: 'mcq',
+            text: 'A book that gives a list of words in alphabetical order and explains their meanings.',
+            options: ['A. dictionary', 'B. magazine', 'C. newspaper', 'D. postcard'],
+            correct: 'A',
+            answerText: 'A. dictionary',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> "list of words in alphabetical order", "explains their meanings" (danh sách từ theo thứ tự bảng chữ cái và giải thích nghĩa).',
+              '<strong>Kiến thức áp dụng:</strong> Từ vựng chỉ đồ vật/học tập (Day 53 & Unit 19 Fun for Flyers).',
+              '<strong>Bẫy cần tránh:</strong> Nhầm với các ấn phẩm đọc khác như magazine (tạp chí) hay newspaper (báo).',
+              '<strong>Dịch nghĩa:</strong> Một cuốn sách cung cấp danh sách các từ theo thứ tự bảng chữ cái và giải thích nghĩa của chúng là từ điển (dictionary). Các phương án khác: tạp chí (magazine), báo (newspaper), bưu thiếp (postcard).'
+            ]
+          },
+          {
+            id: 2,
+            type: 'mcq',
+            text: 'A person who does a job without being paid for it, usually to help other people.',
+            options: ['A. volunteer', 'B. passenger', 'C. mechanic', 'D. dentist'],
+            correct: 'A',
+            answerText: 'A. volunteer',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> "without being paid", "help other people" (không được trả lương, giúp đỡ người khác).',
+              '<strong>Kiến thức áp dụng:</strong> Từ vựng chỉ người (Day 52).',
+              '<strong>Bẫy cần tránh:</strong> Các phương án còn lại chỉ những người thuộc các nghề nghiệp hoặc vai trò khác.',
+              '<strong>Dịch nghĩa:</strong> Người làm một công việc mà không nhận lương, thường để giúp đỡ người khác là tình nguyện viên (volunteer). Các phương án khác: hành khách (passenger), thợ cơ khí (mechanic), nha sĩ (dentist).'
+            ]
+          },
+          {
+            id: 3,
+            type: 'mcq',
+            text: 'You wear these on your knees and elbows to protect yourself when skateboarding.',
+            options: ['A. safety pads', 'B. pockets', 'C. stripes', 'D. gloves'],
+            correct: 'A',
+            answerText: 'A. safety pads',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> "wear these on your knees and elbows", "protect yourself" (đeo ở đầu gối và khuỷu tay để bảo vệ).',
+              '<strong>Kiến thức áp dụng:</strong> Từ vựng chỉ trang bị bảo hộ (Day 49).',
+              '<strong>Bẫy cần tránh:</strong> Gloves (găng tay) chỉ dùng cho bàn tay, không phải đồ bảo hộ đeo ở đầu gối và khuỷu tay.',
+              '<strong>Dịch nghĩa:</strong> Bạn đeo những miếng đệm bảo hộ này ở đầu gối và khuỷu tay để bảo vệ bản thân khi trượt ván là safety pads. Các phương án khác: túi áo/quần (pockets), đường sọc (stripes), găng tay (gloves).'
+            ]
+          },
+          {
+            id: 4,
+            type: 'mcq',
+            text: 'A structure in a park or town square from which water is pushed up into the air.',
+            options: ['A. fountain', 'B. pyramid', 'C. bridge', 'D. castle'],
+            correct: 'A',
+            answerText: 'A. fountain',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> "in a park or town square", "water is pushed up into the air" (ở công viên/quảng trường, nước được phun lên không trung).',
+              '<strong>Kiến thức áp dụng:</strong> Từ vựng địa điểm/công trình công cộng (Day 53 & Unit 18 Fun for Flyers).',
+              '<strong>Bẫy cần tránh:</strong> Bridge (cây cầu) bắc qua nước, không phun nước lên không trung.',
+              '<strong>Dịch nghĩa:</strong> Một công trình ở công viên hoặc quảng trường thị trấn nơi nước được phun lên không trung là đài phun nước (fountain). Các phương án khác: kim tự tháp (pyramid), cây cầu (bridge), lâu đài (castle).'
+            ]
+          },
+          {
+            id: 5,
+            type: 'mcq',
+            text: 'An aircraft without fixed wings that has large blades on top that turn very fast.',
+            options: ['A. helicopter', 'B. rocket', 'C. spaceship', 'D. ambulance'],
+            correct: 'A',
+            answerText: 'A. helicopter',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> "without fixed wings", "large blades on top that turn very fast" (không có cánh cố định, có các cánh quạt lớn phía trên quay rất nhanh).',
+              '<strong>Kiến thức áp dụng:</strong> Từ vựng phương tiện giao thông (Day 51).',
+              '<strong>Bẫy cần tránh:</strong> Rocket và spaceship không sử dụng cánh quạt phía trên như máy bay trực thăng.',
+              '<strong>Dịch nghĩa:</strong> Một loại máy bay không có cánh cố định nhưng có các cánh quạt lớn phía trên quay rất nhanh là máy bay trực thăng (helicopter). Các phương án khác: tên lửa (rocket), tàu vũ trụ (spaceship), xe cứu thương (ambulance).'
+            ]
+          }
+        ]
+      },
+      {
+        partTitle: 'Part 2: Odd One Out',
+        instruction: 'Choose the word that is different from the others.',
+        questions: [
+          {
+            id: 6,
+            type: 'mcq',
+            text: 'Choose the odd one out:',
+            options: ['A. enormous', 'B. huge', 'C. rare', 'D. surname'],
+            correct: 'D',
+            answerText: 'D. surname',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> A, B, C là các tính từ miêu tả đặc điểm hoặc tính chất. D là danh từ chỉ họ của một người.',
+              '<strong>Kiến thức áp dụng:</strong> Phân biệt từ loại và nghĩa của từ.',
+              '<strong>Dịch nghĩa:</strong> To lớn/đồ sộ (enormous), to lớn (huge), hiếm có (rare), họ (surname).'
+            ]
+          },
+          {
+            id: 7,
+            type: 'mcq',
+            text: 'Choose the odd one out:',
+            options: ['A. dictionary', 'B. fountain', 'C. square', 'D. quickly'],
+            correct: 'D',
+            answerText: 'D. quickly',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> A, B, C là danh từ chỉ sự vật hoặc địa điểm. D là trạng từ chỉ cách thức.',
+              '<strong>Kiến thức áp dụng:</strong> Phân biệt danh từ và trạng từ.',
+              '<strong>Dịch nghĩa:</strong> Từ điển (dictionary), đài phun nước (fountain), quảng trường (square), một cách nhanh chóng (quickly).'
+            ]
+          },
+          {
+            id: 8,
+            type: 'mcq',
+            text: 'Choose the odd one out:',
+            options: ['A. was sleeping', 'B. were playing', 'C. was designing', 'D. have provided'],
+            correct: 'D',
+            answerText: 'D. have provided',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> A, B, C là các động từ chia ở thì Quá khứ tiếp diễn. D là động từ chia ở thì Hiện tại hoàn thành.',
+              '<strong>Kiến thức áp dụng:</strong> Phân biệt cấu trúc và cách sử dụng các thì.',
+              '<strong>Dịch nghĩa:</strong> Đang ngủ (was sleeping), đang chơi (were playing), đang thiết kế (was designing), đã cung cấp (have provided).'
+            ]
+          },
+          {
+            id: 9,
+            type: 'mcq',
+            text: 'Choose the odd one out:',
+            options: ['A. elbow', 'B. tail', 'C. knee', 'D. charity'],
+            correct: 'D',
+            answerText: 'D. charity',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> A, B, C là danh từ chỉ bộ phận cơ thể người hoặc động vật. D là danh từ chỉ hoạt động hoặc tổ chức từ thiện.',
+              '<strong>Kiến thức áp dụng:</strong> Phân loại từ vựng theo nhóm nghĩa.',
+              '<strong>Dịch nghĩa:</strong> Khuỷu tay (elbow), cái đuôi (tail), đầu gối (knee), từ thiện (charity).'
+            ]
+          },
+          {
+            id: 10,
+            type: 'mcq',
+            text: 'Choose the odd one out:',
+            options: ['A. already', 'B. since', 'C. yet', 'D. yesterday'],
+            correct: 'D',
+            answerText: 'D. yesterday',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> A, B, C thường xuất hiện trong các câu sử dụng thì Hiện tại hoàn thành. D là trạng từ chỉ thời gian quá khứ đã kết thúc, thường đi với thì Quá khứ đơn.',
+              '<strong>Kiến thức áp dụng:</strong> Nhận biết cách sử dụng các trạng từ thời gian trong thì Hiện tại hoàn thành và Quá khứ đơn.',
+              '<strong>Lưu ý:</strong> Already, since và yet không phải lúc nào cũng chỉ dùng với thì Hiện tại hoàn thành; cần căn cứ vào ngữ cảnh.',
+              '<strong>Dịch nghĩa:</strong> Đã (already), kể từ (since), chưa (yet), hôm qua (yesterday).'
+            ]
+          }
+        ]
+      },
+      {
+        partTitle: 'Part 3: Grammar – Multiple Choice',
+        instruction: 'Choose the best answer to complete each sentence.',
+        questions: [
+          {
+            id: 11,
+            type: 'mcq',
+            text: 'The volunteers ___ food to homeless people when the heavy rain started.',
+            options: ['A. provide', 'B. provided', 'C. were providing', 'D. are providing'],
+            correct: 'C',
+            answerText: 'C. were providing',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Liên từ when và vế sau chia Quá khứ đơn (started) diễn tả một hành động ngắn xen vào một hành động đang diễn ra.',
+              '<strong>Kiến thức áp dụng:</strong> Thì Quá khứ tiếp diễn diễn tả hành động đang diễn ra trong quá khứ thì có hành động khác xen ngang.',
+              '<strong>Bẫy cần tránh:</strong> Chọn provided (Quá khứ đơn) làm mất đi ý nghĩa hành động đang diễn ra tại thời điểm trời bắt đầu mưa.',
+              '<strong>Dịch nghĩa:</strong> Các tình nguyện viên đang cung cấp thức ăn cho những người vô gia cư thì cơn mưa lớn bắt đầu.'
+            ]
+          },
+          {
+            id: 12,
+            type: 'mcq',
+            text: 'My younger sister really enjoys ___ colorful costumes for the annual festival.',
+            options: ['A. design', 'B. designing', 'C. to design', 'D. designed'],
+            correct: 'B',
+            answerText: 'B. designing',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Động từ enjoys đứng trước chỗ trống.',
+              '<strong>Kiến thức áp dụng:</strong> Cấu trúc enjoy + V-ing.',
+              '<strong>Bẫy cần tránh:</strong> Không dùng động từ nguyên thể có to hoặc động từ nguyên thể không to sau enjoy.',
+              '<strong>Dịch nghĩa:</strong> Em gái tôi rất thích thiết kế những bộ trang phục đầy màu sắc cho lễ hội hằng năm.'
+            ]
+          },
+          {
+            id: 13,
+            type: 'mcq',
+            text: 'We ___ this rare bird in the national park three times since last month.',
+            options: ['A. saw', 'B. were seeing', 'C. have seen', 'D. see'],
+            correct: 'C',
+            answerText: 'C. have seen',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Cụm từ three times (ba lần) và since last month (kể từ tháng trước).',
+              '<strong>Kiến thức áp dụng:</strong> Thì Hiện tại hoàn thành diễn tả trải nghiệm hoặc hành động lặp lại từ quá khứ đến hiện tại.',
+              '<strong>Bẫy cần tránh:</strong> Không chọn Quá khứ đơn chỉ vì thấy cụm last month. Cần chú ý cấu trúc since + mốc thời gian.',
+              '<strong>Dịch nghĩa:</strong> Chúng tôi đã nhìn thấy loài chim quý hiếm này trong vườn quốc gia ba lần kể từ tháng trước.'
+            ]
+          },
+          {
+            id: 14,
+            type: 'mcq',
+            text: 'While the professional artist was painting the mural, the children ___ quietly in the square.',
+            options: ['A. were watching', 'B. watched', 'C. watch', 'D. are watching'],
+            correct: 'A',
+            answerText: 'A. were watching',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Từ nối while (trong khi) mở đầu cho hai hành động diễn ra song song trong quá khứ.',
+              '<strong>Kiến thức áp dụng:</strong> Cấu trúc While + S + was/were + V-ing, S + was/were + V-ing.',
+              '<strong>Dịch nghĩa:</strong> Trong khi người họa sĩ chuyên nghiệp đang vẽ bức tranh tường, bọn trẻ đang xem một cách yên lặng ở quảng trường.'
+            ]
+          },
+          {
+            id: 15,
+            type: 'mcq',
+            text: 'This dictionary is very old. Could you please pass me ___ one on the shelf?',
+            options: ['A. other', 'B. another', 'C. others', 'D. the others'],
+            correct: 'B',
+            answerText: 'B. another',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Cụm another one mang nghĩa một cái khác, dùng để thay thế cho danh từ số ít đếm được đã được nhắc đến.',
+              '<strong>Kiến thức áp dụng:</strong> Phân biệt another, other, others và the others.',
+              '<strong>Bẫy cần tránh:</strong> Other thường cần đi với danh từ số nhiều hoặc danh từ không đếm được trong cách dùng đang xét; others là đại từ số nhiều.',
+              '<strong>Dịch nghĩa:</strong> Cuốn từ điển này cũ quá rồi. Bạn làm ơn đưa giúp tôi một cuốn khác ở trên kệ được không?'
+            ]
+          },
+          {
+            id: 16,
+            type: 'mcq',
+            text: 'At 10 a.m. yesterday, a rescue helicopter ___ over the forest.',
+            options: ['A. flies', 'B. is flying', 'C. was flying', 'D. has flown'],
+            correct: 'C',
+            answerText: 'C. was flying',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Thời điểm xác định trong quá khứ at 10 a.m. yesterday.',
+              '<strong>Kiến thức áp dụng:</strong> Thì Quá khứ tiếp diễn diễn tả hành động đang diễn ra tại một thời điểm cụ thể trong quá khứ.',
+              '<strong>Dịch nghĩa:</strong> Vào lúc 10 giờ sáng hôm qua, một chiếc trực thăng cứu hộ đang bay phía trên khu rừng.'
+            ]
+          },
+          {
+            id: 17,
+            type: 'mcq',
+            text: 'Look! The black cat ___ its long tail while sitting near the fountain.',
+            options: ['A. chases', 'B. chased', 'C. was chasing', 'D. is chasing'],
+            correct: 'D',
+            answerText: 'D. is chasing',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Từ cảm thán Look! báo hiệu sự việc đang diễn ra ngay tại thời điểm nói.',
+              '<strong>Kiến thức áp dụng:</strong> Thì Hiện tại tiếp diễn.',
+              '<strong>Bẫy cần tránh:</strong> Không chọn was chasing chỉ vì thấy từ while. Cần căn cứ vào ngữ cảnh hiện tại được thể hiện qua Look!.',
+              '<strong>Dịch nghĩa:</strong> Nhìn kìa! Con mèo đen đang đuổi theo cái đuôi dài của nó trong khi ngồi gần đài phun nước.'
+            ]
+          },
+          {
+            id: 18,
+            type: 'mcq',
+            text: 'I think our school ___ an interactive English game for the community next Friday.',
+            options: ['A. organizes', 'B. organized', 'C. will organize', 'D. was organizing'],
+            correct: 'C',
+            answerText: 'C. will organize',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Cụm I think thể hiện ý kiến hoặc dự đoán về một sự việc trong tương lai; next Friday là trạng từ chỉ thời gian tương lai.',
+              '<strong>Kiến thức áp dụng:</strong> Thì Tương lai đơn: S + will + V nguyên thể.',
+              '<strong>Bẫy cần tránh:</strong> Không chỉ dựa vào next Friday để xác định thì. Cần kết hợp cả ngữ cảnh dự đoán được thể hiện qua I think.',
+              '<strong>Dịch nghĩa:</strong> Tôi nghĩ trường chúng tôi sẽ tổ chức một trò chơi tiếng Anh có tính tương tác cho cộng đồng vào thứ Sáu tuần tới.'
+            ]
+          },
+          {
+            id: 19,
+            type: 'mcq',
+            text: 'The talented musician usually ___ classical music, but tonight she is playing pop songs.',
+            options: ['A. plays', 'B. is playing', 'C. played', 'D. was playing'],
+            correct: 'A',
+            answerText: 'A. plays',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Trạng từ tần suất usually diễn tả thói quen, đối lập với hành động tạm thời tonight she is playing.',
+              '<strong>Kiến thức áp dụng:</strong> Thì Hiện tại đơn với chủ ngữ số ít: S + V-s/es.',
+              '<strong>Dịch nghĩa:</strong> Nhạc sĩ tài năng ấy thường chơi nhạc cổ điển, nhưng tối nay cô ấy đang chơi các bài hát nhạc pop.'
+            ]
+          },
+          {
+            id: 20,
+            type: 'mcq',
+            text: 'Have you ___ explained the new grammar rules to the class?',
+            options: ['A. yet', 'B. already', 'C. since', 'D. for'],
+            correct: 'B',
+            answerText: 'B. already',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Câu hỏi ở thì Hiện tại hoàn thành; already có thể đứng giữa chủ ngữ và quá khứ phân từ để hỏi về một việc đã hoàn thành.',
+              '<strong>Kiến thức áp dụng:</strong> Vị trí và cách sử dụng trạng từ already, yet, since và for trong thì Hiện tại hoàn thành.',
+              '<strong>Bẫy cần tránh:</strong> Yet thường đứng ở cuối câu hỏi hoặc câu phủ định, không đứng ở vị trí chỗ trống trong câu này.',
+              '<strong>Dịch nghĩa:</strong> Bạn đã giải thích các quy tắc ngữ pháp mới cho cả lớp rồi à?'
+            ]
+          }
+        ]
+      },
+      {
+        partTitle: 'Part 4: Reorder the Words',
+        instruction: 'Put the words in the correct order to make meaningful sentences.',
+        questions: [
+          {
+            id: 21,
+            type: 'text',
+            text: 'providing / the / were / food / volunteers / to / homeless / people / .',
+            acceptedAnswers: ['The volunteers were providing food to homeless people.'],
+            answerText: 'The volunteers were providing food to homeless people.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Trợ động từ were đi kèm V-ing providing tạo thành thì Quá khứ tiếp diễn.',
+              '<strong>Kiến thức áp dụng:</strong> Cấu trúc câu khẳng định thì Quá khứ tiếp diễn: S + was/were + V-ing + O; từ vựng volunteer, provide, homeless.',
+              '<strong>Dịch nghĩa:</strong> Các tình nguyện viên lúc đó đang cung cấp thức ăn cho những người vô gia cư.'
+            ]
+          },
+          {
+            id: 22,
+            type: 'text',
+            text: 'older / listening / classical / enjoy / music / to / people / .',
+            acceptedAnswers: ['Older people enjoy listening to classical music.'],
+            answerText: 'Older people enjoy listening to classical music.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Older people là cụm danh từ làm chủ ngữ; động từ enjoy đi với V-ing; cụm listen to classical music có giới từ to.',
+              '<strong>Kiến thức áp dụng:</strong> Cấu trúc enjoy + V-ing và từ vựng older, classical.',
+              '<strong>Dịch nghĩa:</strong> Những người lớn tuổi thích nghe nhạc cổ điển.'
+            ]
+          },
+          {
+            id: 23,
+            type: 'text',
+            text: 'you / seen / have / rare / ever / a / bird / ?',
+            acceptedAnswers: ['Have you ever seen a rare bird?'],
+            answerText: 'Have you ever seen a rare bird?',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Dấu chấm hỏi; trợ động từ Have đứng đầu câu; ever và quá khứ phân từ seen.',
+              '<strong>Kiến thức áp dụng:</strong> Câu hỏi trải nghiệm ở thì Hiện tại hoàn thành: Have/Has + S + ever + V3/ed?; tính từ rare.',
+              '<strong>Dịch nghĩa:</strong> Bạn đã bao giờ nhìn thấy một loài chim quý hiếm chưa?'
+            ]
+          },
+          {
+            id: 24,
+            type: 'text',
+            text: 'buy / need / I / to / dictionary / another / English / .',
+            acceptedAnswers: ['I need to buy another English dictionary.'],
+            answerText: 'I need to buy another English dictionary.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Cấu trúc need to buy; another đứng trước cụm danh từ đếm được số ít English dictionary.',
+              '<strong>Kiến thức áp dụng:</strong> Cách dùng another + danh từ số ít và từ vựng dictionary.',
+              '<strong>Dịch nghĩa:</strong> Tôi cần mua một cuốn từ điển tiếng Anh khác.'
+            ]
+          },
+          {
+            id: 25,
+            type: 'text',
+            text: 'was / near / playing / the / the / pianist / fountain / .',
+            acceptedAnswers: ['The pianist was playing near the fountain.'],
+            answerText: 'The pianist was playing near the fountain.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Chủ ngữ số ít The pianist đi với was playing (Quá khứ tiếp diễn); cụm chỉ địa điểm near the fountain.',
+              '<strong>Kiến thức áp dụng:</strong> Thì Quá khứ tiếp diễn và từ vựng pianist, fountain.',
+              '<strong>Dịch nghĩa:</strong> Nghệ sĩ piano lúc đó đang chơi đàn gần đài phun nước.'
+            ]
+          }
+        ]
+      },
+      {
+        partTitle: 'Part 5: Reorder the Words',
+        instruction: 'Put the words in the correct order to make meaningful sentences.',
+        questions: [
+          {
+            id: 26,
+            type: 'text',
+            text: 'you / ever / a / flown / helicopter / have / in / ?',
+            acceptedAnswers: ['Have you ever flown in a helicopter?'],
+            answerText: 'Have you ever flown in a helicopter?',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Dấu chấm hỏi; trợ động từ Have đứng đầu câu; ever và quá khứ phân từ flown.',
+              '<strong>Kiến thức áp dụng:</strong> Câu hỏi trải nghiệm ở thì Hiện tại hoàn thành: Have/Has + S + ever + V3/ed?.',
+              '<strong>Dịch nghĩa:</strong> Bạn đã bao giờ bay trên một chiếc máy bay trực thăng chưa?'
+            ]
+          },
+          {
+            id: 27,
+            type: 'text',
+            text: 'asleep / the / fell / baby / while / reading / I / was / .',
+            acceptedAnswers: [
+              'The baby fell asleep while I was reading.',
+              'While I was reading, the baby fell asleep.',
+              'While I was reading the baby fell asleep.'
+            ],
+            answerText: 'The baby fell asleep while I was reading.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Cụm fell asleep (ngủ thiếp đi – Quá khứ đơn) và mệnh đề while I was reading (trong khi tôi đang đọc – Quá khứ tiếp diễn).',
+              '<strong>Kiến thức áp dụng:</strong> Hành động ngắn xảy ra trong khi một hành động khác đang diễn ra trong quá khứ.',
+              '<strong>Lưu ý:</strong> Có thể chấp nhận câu While I was reading, the baby fell asleep nếu học sinh tự thêm dấu phẩy và sắp xếp đúng các từ.',
+              '<strong>Dịch nghĩa:</strong> Em bé đã ngủ thiếp đi trong khi tôi đang đọc sách.'
+            ]
+          },
+          {
+            id: 28,
+            type: 'text',
+            text: 'improve / will / this / English / your / interactive / game / .',
+            acceptedAnswers: ['This interactive game will improve your English.'],
+            answerText: 'This interactive game will improve your English.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Cụm danh từ chủ ngữ This interactive game; trợ động từ will đi với động từ nguyên thể improve.',
+              '<strong>Kiến thức áp dụng:</strong> Cấu trúc câu khẳng định thì Tương lai đơn: S + will + V nguyên thể.',
+              '<strong>Dịch nghĩa:</strong> Trò chơi tương tác này sẽ cải thiện tiếng Anh của bạn.'
+            ]
+          },
+          {
+            id: 29,
+            type: 'text',
+            text: 'prefer / books / educational / reading / other / children / .',
+            acceptedAnswers: ['Other children prefer reading educational books.'],
+            answerText: 'Other children prefer reading educational books.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Other đứng trước danh từ số nhiều children; động từ prefer đi với V-ing trong cấu trúc này.',
+              '<strong>Kiến thức áp dụng:</strong> Cách dùng other + danh từ số nhiều và cấu trúc prefer + V-ing.',
+              '<strong>Dịch nghĩa:</strong> Những đứa trẻ khác thích đọc sách mang tính giáo dục.'
+            ]
+          },
+          {
+            id: 30,
+            type: 'text',
+            text: 'holding / why / his / was / elbow / he / ?',
+            acceptedAnswers: ['Why was he holding his elbow?'],
+            answerText: 'Why was he holding his elbow?',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Từ để hỏi Why; trợ động từ was đảo lên trước chủ ngữ he; động từ chính ở dạng V-ing.',
+              '<strong>Kiến thức áp dụng:</strong> Câu hỏi có từ để hỏi ở thì Quá khứ tiếp diễn.',
+              '<strong>Dịch nghĩa:</strong> Tại sao lúc đó anh ấy lại đang giữ khuỷu tay của mình?'
+            ]
+          }
+        ]
+      },
+      {
+        partTitle: 'Part 6: Reading – Multiple Choice',
+        instruction: 'Đọc đoạn văn sau và chọn đáp án đúng:',
+        passage: "Every year, David's family takes part in an annual charity project to help their local community. Last Saturday, they went to a small library near the town square to help organize old books. While David's dad was fixing a broken bookshelf, David and his mother were putting new English dictionaries onto the shelves. Suddenly, a young volunteer hurried into the room with ten enormous boxes of storybooks from a local business. David felt very proud because their hard work would help many children improve their reading skills.",
+        questions: [
+          {
+            id: 31,
+            type: 'mcq',
+            text: "How often does David's family take part in the charity project?",
+            options: ['A. Every month', 'B. Every week', 'C. Once a year', 'D. Twice a year'],
+            correct: 'C',
+            answerText: 'C. Once a year',
+            details: [
+              "<strong>Dấu hiệu nhận biết:</strong> Câu đầu tiên: Every year, David's family takes part in an annual charity project... (Every year và annual đều có nghĩa là hằng năm).",
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu từ đồng nghĩa chỉ tần suất (Day 49).',
+              '<strong>Dịch nghĩa:</strong> Gia đình David tham gia dự án từ thiện bao lâu một lần? Mỗi năm một lần.'
+            ]
+          },
+          {
+            id: 32,
+            type: 'mcq',
+            text: "Where did David's family go last Saturday?",
+            options: [
+              'A. To a school near a fountain',
+              'B. To a small library near the town square',
+              'C. To a big business office',
+              'D. To a local hospital'
+            ],
+            correct: 'B',
+            answerText: 'B. To a small library near the town square',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Câu thứ hai: Last Saturday, they went to a small library near the town square...',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu thông tin địa điểm (Day 53).',
+              '<strong>Dịch nghĩa:</strong> Thứ Bảy tuần trước gia đình David đã đi đâu? Đến một thư viện nhỏ gần quảng trường thị trấn.'
+            ]
+          },
+          {
+            id: 33,
+            type: 'mcq',
+            text: 'What were David and his mother doing while his dad was fixing the bookshelf?',
+            options: [
+              'A. They were putting dictionaries onto the shelves.',
+              'B. They were carrying enormous boxes.',
+              'C. They were reading storybooks to children.',
+              'D. They were cleaning the town square.'
+            ],
+            correct: 'A',
+            answerText: 'A. They were putting dictionaries onto the shelves.',
+            details: [
+              "<strong>Dấu hiệu nhận biết:</strong> While David's dad was fixing a broken bookshelf, David and his mother were putting new English dictionaries onto the shelves.",
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu hai hành động diễn ra song song trong quá khứ (Day 53).',
+              '<strong>Dịch nghĩa:</strong> David và mẹ đang làm gì trong khi bố cậu ấy đang sửa giá sách? Họ đang xếp những cuốn từ điển tiếng Anh mới lên giá.'
+            ]
+          },
+          {
+            id: 34,
+            type: 'mcq',
+            text: 'Who brought ten enormous boxes of storybooks into the room?',
+            options: ["A. David's dad", 'B. An older teacher', 'C. A young volunteer', 'D. A local artist'],
+            correct: 'C',
+            answerText: 'C. A young volunteer',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Suddenly, a young volunteer hurried into the room with ten enormous boxes of storybooks...',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu chi tiết nhân vật và từ vựng (Day 52).',
+              '<strong>Dịch nghĩa:</strong> Ai đã mang mười thùng truyện khổng lồ vào phòng? Một tình nguyện viên trẻ tuổi.'
+            ]
+          },
+          {
+            id: 35,
+            type: 'mcq',
+            text: 'Why did David feel very proud?',
+            options: [
+              'A. Because he received a new dictionary.',
+              'B. Because their work would help children improve their reading skills.',
+              'C. Because he fixed the broken bookshelf by himself.',
+              'D. Because a local business gave him money.'
+            ],
+            correct: 'B',
+            answerText: 'B. Because their work would help children improve their reading skills.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Câu cuối bài: David felt very proud because their hard work would help many children improve their reading skills.',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu nguyên nhân – kết quả và cách dùng would để diễn tả tương lai nhìn từ một thời điểm trong quá khứ.',
+              '<strong>Dịch nghĩa:</strong> Tại sao David lại cảm thấy rất tự hào? Bởi vì công sức của họ sẽ giúp nhiều trẻ em cải thiện kỹ năng đọc.'
+            ]
+          }
+        ]
+      },
+      {
+        partTitle: 'Part 7: Reading – True/False',
+        instruction: 'Đọc đoạn văn sau và chọn True (Đúng) hoặc False (Sai):',
+        passage: 'Last Sunday, our school organized an annual charity event in the main town square. It was an impressive day for the whole community. When we arrived at 8 a.m., many volunteers were already setting up tables and preparing boxes of warm clothes and food for homeless people. While some students were painting faces for children, others were selling handmade postcards to raise money. At noon, a talented young pianist played classical music near the enormous fountain. Everyone enjoyed listening to the music. We have raised enough money to buy fifty new dictionaries for a small village school.',
+        questions: [
+          {
+            id: 36,
+            type: 'tf',
+            text: "The school's charity event happens every year in the main town square.",
+            options: ['True', 'False'],
+            correct: 'True',
+            answerText: 'True',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Trong bài đọc: organized an annual charity event in the main town square. Annual có nghĩa là hằng năm.',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu từ đồng nghĩa (Day 49).',
+              '<strong>Dịch nghĩa:</strong> Sự kiện từ thiện của trường diễn ra hằng năm tại quảng trường chính của thị trấn. (Đúng)'
+            ]
+          },
+          {
+            id: 37,
+            type: 'tf',
+            text: 'When the writer arrived at 8 a.m., the volunteers were just starting to get out of bed.',
+            options: ['True', 'False'],
+            correct: 'False',
+            answerText: 'False',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Trong bài đọc: When we arrived at 8 a.m., many volunteers were already setting up tables and preparing boxes...',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu hành động đang diễn ra trong quá khứ.',
+              '<strong>Dịch nghĩa:</strong> Khi người viết đến lúc 8 giờ sáng, các tình nguyện viên mới bắt đầu ngủ dậy. (Sai)'
+            ]
+          },
+          {
+            id: 38,
+            type: 'tf',
+            text: 'Some students were painting faces while other students were selling postcards.',
+            options: ['True', 'False'],
+            correct: 'True',
+            answerText: 'True',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Trong bài đọc: While some students were painting faces for children, others were selling handmade postcards...',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu hai hành động song song trong quá khứ.',
+              '<strong>Dịch nghĩa:</strong> Một số học sinh đang vẽ mặt trong khi những học sinh khác đang bán bưu thiếp làm thủ công. (Đúng)'
+            ]
+          },
+          {
+            id: 39,
+            type: 'tf',
+            text: 'The pianist played pop music near the enormous fountain at noon.',
+            options: ['True', 'False'],
+            correct: 'False',
+            answerText: 'False',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Trong bài đọc: At noon, a talented young pianist played classical music near the enormous fountain. Người nghệ sĩ chơi nhạc cổ điển (classical music), không phải nhạc pop (pop music).',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu chi tiết và đối chiếu thông tin.',
+              '<strong>Dịch nghĩa:</strong> Nghệ sĩ piano đã chơi nhạc pop gần đài phun nước khổng lồ vào buổi trưa. (Sai)'
+            ]
+          },
+          {
+            id: 40,
+            type: 'tf',
+            text: 'Enough money has been raised to buy fifty new dictionaries for a small village school.',
+            options: ['True', 'False'],
+            correct: 'True',
+            answerText: 'True',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Câu cuối bài: We have raised enough money to buy fifty new dictionaries for a small village school.',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu thông tin chi tiết và cấu trúc raise money (quyên góp tiền).',
+              '<strong>Dịch nghĩa:</strong> Đã quyên góp đủ tiền để mua năm mươi cuốn từ điển mới cho một trường học nhỏ ở vùng quê. (Đúng)'
+            ]
+          }
+        ]
+      },
+      {
+        partTitle: 'Part 8: Reading – Multiple Choice',
+        instruction: 'Đọc đoạn văn sau và chọn đáp án đúng:',
+        passage: "Yesterday afternoon, Leo and his friend Maya decided to go skateboarding in the public park. Before they started, they put on their helmets and safety pads because they always follow the park's safety rules. While they were skating along the path, Leo saw a rare brown squirrel with a huge, fluffy tail. He stopped suddenly to look at it, and Maya bumped into him! Maya fell down and hurt her left elbow. Luckily, a kind man who was walking his dog hurried over to help them. He gave Maya some clean water and stayed with them until Maya's dad arrived in his car.",
+        questions: [
+          {
+            id: 41,
+            type: 'mcq',
+            text: 'Why did Leo and Maya wear helmets and safety pads?',
+            options: [
+              'A. Because it was raining heavily.',
+              'B. Because they always follow the safety rules.',
+              'C. Because they wanted to look impressive.',
+              'D. Because a volunteer told them to do it.'
+            ],
+            correct: 'B',
+            answerText: 'B. Because they always follow the safety rules.',
+            details: [
+              "<strong>Dấu hiệu nhận biết:</strong> ...they put on their helmets and safety pads because they always follow the park's safety rules.",
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu thông tin chi tiết về nguyên nhân – kết quả (Day 49 & Day 51).',
+              '<strong>Dịch nghĩa:</strong> Tại sao Leo và Maya lại đội mũ bảo hiểm và đeo đệm bảo hộ? Bởi vì họ luôn tuân thủ các quy tắc an toàn của công viên.'
+            ]
+          },
+          {
+            id: 42,
+            type: 'mcq',
+            text: 'What were Leo and Maya doing when Leo saw the squirrel?',
+            options: [
+              'A. They were walking a dog.',
+              'B. They were sitting on the grass.',
+              'C. They were skating along the path.',
+              'D. They were drinking water.'
+            ],
+            correct: 'C',
+            answerText: 'C. They were skating along the path.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> While they were skating along the path, Leo saw a rare brown squirrel...',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu hành động đang diễn ra (Quá khứ tiếp diễn) khi có sự việc xen vào (Quá khứ đơn).',
+              '<strong>Dịch nghĩa:</strong> Leo và Maya đang làm gì khi Leo nhìn thấy con sóc? Họ đang trượt ván dọc theo lối đi.'
+            ]
+          },
+          {
+            id: 43,
+            type: 'mcq',
+            text: 'What did the squirrel look like?',
+            options: [
+              'A. It was white with a short tail.',
+              'B. It was brown with a huge, fluffy tail.',
+              'C. It was black and enormous.',
+              'D. It was grey and asleep.'
+            ],
+            correct: 'B',
+            answerText: 'B. It was brown with a huge, fluffy tail.',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> ...a rare brown squirrel with a huge, fluffy tail.',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu từ vựng miêu tả đặc điểm (Day 52).',
+              '<strong>Dịch nghĩa:</strong> Con sóc trông như thế nào? Nó có màu nâu với một cái đuôi to lớn và xù lông.'
+            ]
+          },
+          {
+            id: 44,
+            type: 'mcq',
+            text: "Which part of Maya's body did she hurt when she fell?",
+            options: ['A. Her right knee', 'B. Her left elbow', 'C. Her left hand', 'D. Her head'],
+            correct: 'B',
+            answerText: 'B. Her left elbow',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Maya fell down and hurt her left elbow.',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu từ vựng về bộ phận cơ thể (Day 51).',
+              '<strong>Dịch nghĩa:</strong> Maya đã bị đau bộ phận nào trên cơ thể khi bị ngã? Khuỷu tay trái của cô ấy.'
+            ]
+          },
+          {
+            id: 45,
+            type: 'mcq',
+            text: 'Who hurried over to help Leo and Maya?',
+            options: [
+              "A. Maya's dad",
+              'B. A police officer',
+              'C. A man who was walking his dog',
+              'D. A park mechanic'
+            ],
+            correct: 'C',
+            answerText: 'C. A man who was walking his dog',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Luckily, a kind man who was walking his dog hurried over to help them.',
+              '<strong>Kiến thức áp dụng:</strong> Đọc hiểu thông tin về nhân vật và hành động.',
+              "<strong>Bẫy cần tránh:</strong> Không nhầm với Maya's dad (bố Maya chỉ đến sau đó bằng ô tô).",
+              '<strong>Dịch nghĩa:</strong> Ai đã vội vàng chạy lại giúp đỡ Leo và Maya? Một người đàn ông đang dắt chó đi dạo.'
+            ]
+          }
+        ]
+      },
+      {
+        partTitle: 'Part 9: Reading – Fill in the Gaps',
+        instruction: 'Chọn từ thích hợp điền vào chỗ trống:',
+        passage: 'My uncle has an exciting (46) ___ as a wildlife photographer. He travels around the world to take photos of (47) ___ animals. Last month, while he (48) ___ through a thick jungle in South America, he found a baby monkey that was lost. He decided (49) ___ it to a local animal rescue center. The workers there were very (50) ___; they had special training in caring for wild animals. My uncle has visited the monkey twice since then, and it is much healthier now!',
+        questions: [
+          {
+            id: 46,
+            type: 'mcq',
+            text: 'Question 46:',
+            options: ['A. career', 'B. surname', 'C. dictionary', 'D. fountain'],
+            correct: 'A',
+            answerText: 'A. career (sự nghiệp/nghề nghiệp)',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Cụm as a wildlife photographer (với tư cách là một nhiếp ảnh gia động vật hoang dã) chỉ công việc hoặc nghề nghiệp.',
+              '<strong>Kiến thức áp dụng:</strong> Từ vựng chủ đề nghề nghiệp (Day 51).',
+              '<strong>Dịch nghĩa:</strong> Chú của tôi có một sự nghiệp đầy thú vị với tư cách là một nhiếp ảnh gia động vật hoang dã.'
+            ]
+          },
+          {
+            id: 47,
+            type: 'mcq',
+            text: 'Question 47:',
+            options: ['A. rare', 'B. compulsory', 'C. annual', 'D. square'],
+            correct: 'A',
+            answerText: 'A. rare (quý hiếm)',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Cụm rare animals (động vật quý hiếm) phù hợp với ngữ cảnh một nhiếp ảnh gia động vật hoang dã đi khắp thế giới để chụp ảnh.',
+              '<strong>Kiến thức áp dụng:</strong> Tính từ miêu tả đặc điểm, tính chất (Day 49).',
+              '<strong>Dịch nghĩa:</strong> Chú ấy đi khắp thế giới để chụp ảnh các loài động vật quý hiếm.'
+            ]
+          },
+          {
+            id: 48,
+            type: 'mcq',
+            text: 'Question 48:',
+            options: ['A. walks', 'B. was walking', 'C. has walked', 'D. will walk'],
+            correct: 'B',
+            answerText: 'B. was walking',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Có Last month, liên từ while và hành động xen ngang chia ở thì Quá khứ đơn (found).',
+              '<strong>Kiến thức áp dụng:</strong> Thì Quá khứ tiếp diễn: S + was/were + V-ing.',
+              '<strong>Dịch nghĩa:</strong> Tháng trước, trong khi chú ấy đang đi bộ xuyên qua một khu rừng rậm rạp ở Nam Mỹ, chú đã tìm thấy một chú khỉ con bị lạc.'
+            ]
+          },
+          {
+            id: 49,
+            type: 'mcq',
+            text: 'Question 49:',
+            options: ['A. take', 'B. taking', 'C. to take', 'D. took'],
+            correct: 'C',
+            answerText: 'C. to take',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Động từ decided đứng trước chỗ trống.',
+              '<strong>Kiến thức áp dụng:</strong> Cấu trúc decide + to V (động từ nguyên thể có to).',
+              '<strong>Bẫy cần tránh:</strong> Nhầm với nhóm động từ như enjoy đi với V-ing.',
+              '<strong>Dịch nghĩa:</strong> Chú ấy đã quyết định đưa chú khỉ con đến một trung tâm cứu hộ động vật ở địa phương.'
+            ]
+          },
+          {
+            id: 50,
+            type: 'mcq',
+            text: 'Question 50:',
+            options: ['A. professional', 'B. homeless', 'C. asleep', 'D. classical'],
+            correct: 'A',
+            answerText: 'A. professional (chuyên nghiệp)',
+            details: [
+              '<strong>Dấu hiệu nhận biết:</strong> Câu sau cho biết các nhân viên được đào tạo chuyên môn trong việc chăm sóc động vật hoang dã: they had special training in caring for wild animals.',
+              '<strong>Kiến thức áp dụng:</strong> Tính từ chỉ phẩm chất và năng lực nghề nghiệp (Day 52).',
+              '<strong>Dịch nghĩa:</strong> Các nhân viên ở đó rất chuyên nghiệp; họ được đào tạo chuyên môn về chăm sóc động vật hoang dã.'
+            ]
+          }
+        ]
+      }
+    ];
+
+    /* ==========================================================================
+       3. KHỞI TẠO GIAO DIỆN CÂU HỎI & KHÔI PHỤC TIẾN TRÌNH (LOCALSTORAGE)
+       ========================================================================== */
+    let remainingSeconds = TOTAL_SECONDS;
+    let timerInterval = null;
+    let isSubmitted = false;
+
+    const quizContainer = document.getElementById('quizContainer');
+    const studentNameInput = document.getElementById('studentName');
+    const submitBtn = document.getElementById('submitBtn');
+    const timerDisplay = document.getElementById('timerDisplay');
+    const timerBadge = document.getElementById('timerBadge');
+    const scoreBoard = document.getElementById('scoreBoard');
+
+    function renderQuiz() {
+      quizSections.forEach((section) => {
+        const sectionEl = document.createElement('section');
+        sectionEl.className = 'part-section';
+
+        let html = `
+          <div class="part-header">
+            <h3>${section.partTitle}</h3>
+            <p class="part-instruction">${section.instruction}</p>
+          </div>
+        `;
+
+        if (section.passage) {
+          html += `<div class="reading-passage">${section.passage}</div>`;
+        }
+
+        section.questions.forEach((q) => {
+          const gridClass = q.type === 'tf' ? 'options-grid two-cols' : 'options-grid';
+          let inputAreaHtml = '';
+
+          if (q.type === 'mcq' || q.type === 'tf') {
+            inputAreaHtml = `<div class="${gridClass}">` +
+              q.options.map((opt) => {
+                const val = q.type === 'mcq' ? opt.charAt(0) : opt;
+                return `
+                  <label class="option-label" data-q="${q.id}" data-val="${val}">
+                    <input type="radio" name="q_${q.id}" value="${val}" />
+                    <span>${opt}</span>
+                  </label>
+                `;
+              }).join('') +
+              `</div>`;
+          } else if (q.type === 'text') {
+            inputAreaHtml = `
+              <input
+                type="text"
+                id="input_q_${q.id}"
+                class="text-answer-input"
+                placeholder="Gõ câu hoàn chỉnh vào đây..."
+                autocomplete="off"
+                spellcheck="false"
+              />
+            `;
+          }
+
+          const detailsHtml = q.details.map((item) => `<li>${item}</li>`).join('');
+
+          html += `
+            <div class="question-card" id="card_q_${q.id}">
+              <div class="question-text">
+                <span class="question-number">Question ${q.id}:</span> ${q.text}
+              </div>
+              ${inputAreaHtml}
+              <div class="explanation-box" id="exp_q_${q.id}">
+                <div class="exp-status" id="status_q_${q.id}"></div>
+                <div class="exp-answer">Đáp án đúng: ${q.answerText}</div>
+                <ul class="exp-list">${detailsHtml}</ul>
+              </div>
+            </div>
+          `;
+        });
+
+        sectionEl.innerHTML = html;
+        quizContainer.appendChild(sectionEl);
+      });
+
+      attachEvents();
+      loadProgress();
+    }
+
+    function attachEvents() {
+      // Lắng nghe chọn đáp án trắc nghiệm & True/False
+      document.querySelectorAll('input[type="radio"]').forEach((radio) => {
+        radio.addEventListener('change', function () {
+          if (isSubmitted) return;
+          const qId = this.name.replace('q_', '');
+          highlightSelectedOption(qId, this.value);
+          saveProgress();
+        });
+      });
+
+      // Lắng nghe nhập câu tự luận
+      document.querySelectorAll('.text-answer-input').forEach((input) => {
+        input.addEventListener('input', function () {
+          if (isSubmitted) return;
+          saveProgress();
+        });
+      });
+
+      // Lắng nghe nhập tên học sinh
+      studentNameInput.addEventListener('input', function () {
+        if (isSubmitted) return;
+        saveProgress();
+      });
+
+      // Nút nộp bài thủ công
+      submitBtn.addEventListener('click', function () {
+        handleManualSubmit();
+      });
+    }
+
+    function highlightSelectedOption(qId, selectedVal) {
+      document.querySelectorAll(`.option-label[data-q="${qId}"]`).forEach((lbl) => {
+        if (lbl.dataset.val === selectedVal) {
+          lbl.classList.add('selected');
+        } else {
+          lbl.classList.remove('selected');
+        }
+      });
+    }
+
+    /* ==========================================================================
+       4. TỰ ĐỘNG LƯU VÀ KHÔI PHỤC DỮ LIỆU (LOCALSTORAGE)
+       ========================================================================== */
+    function saveProgress() {
+      if (isSubmitted) return;
+      const answers = {};
+
+      quizSections.forEach((sec) => {
+        sec.questions.forEach((q) => {
+          if (q.type === 'mcq' || q.type === 'tf') {
+            const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+            if (checked) answers[q.id] = checked.value;
+          } else if (q.type === 'text') {
+            const inp = document.getElementById(`input_q_${q.id}`);
+            if (inp && inp.value.trim() !== '') answers[q.id] = inp.value;
+          }
+        });
+      });
+
+      const payload = {
+        studentName: studentNameInput.value,
+        answers: answers,
+        remainingSeconds: remainingSeconds
+      };
+
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(payload));
+      } catch (err) {
+        // Bỏ qua nếu trình duyệt chặn storage trong iframe ẩn danh
+      }
+    }
+
+    function loadProgress() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return;
+        const data = JSON.parse(raw);
+
+        if (data.studentName) {
+          studentNameInput.value = data.studentName;
+        }
+
+        if (typeof data.remainingSeconds === 'number' && data.remainingSeconds > 0 && data.remainingSeconds <= TOTAL_SECONDS) {
+          remainingSeconds = data.remainingSeconds;
+        }
+
+        if (data.answers) {
+          Object.keys(data.answers).forEach((qId) => {
+            const val = data.answers[qId];
+            const radio = document.querySelector(`input[name="q_${qId}"][value="${CSS.escape(val)}"]`);
+            if (radio) {
+              radio.checked = true;
+              highlightSelectedOption(qId, val);
+            } else {
+              const textInp = document.getElementById(`input_q_${qId}`);
+              if (textInp) textInp.value = val;
+            }
+          });
+        }
+      } catch (err) {
+        // Bỏ qua lỗi parse dữ liệu
+      }
+    }
+
+    function clearProgress() {
+      try {
+        localStorage.removeItem(STORAGE_KEY);
+      } catch (err) {
+        // Bỏ qua
+      }
+    }
+
+    /* ==========================================================================
+       5. BỘ ĐẾM THỜI GIAN 45 PHÚT & TỰ ĐỘNG NỘP BÀI KHI HẾT GIỜ
+       ========================================================================== */
+    function updateTimerUI() {
+      const mins = Math.floor(remainingSeconds / 60);
+      const secs = remainingSeconds % 60;
+      timerDisplay.textContent = `${String(mins).padStart(2, '0')}:${String(secs).padStart(2, '0')}`;
+
+      if (remainingSeconds < 5 * 60) {
+        timerBadge.classList.add('warning');
+      } else {
+        timerBadge.classList.remove('warning');
+      }
+    }
+
+    function startTimer() {
+      updateTimerUI();
+      timerInterval = setInterval(() => {
+        if (isSubmitted) {
+          clearInterval(timerInterval);
+          return;
+        }
+
+        remainingSeconds--;
+        updateTimerUI();
+        saveProgress();
+
+        if (remainingSeconds <= 0) {
+          clearInterval(timerInterval);
+          remainingSeconds = 0;
+          updateTimerUI();
+          gradeTest(true); // Tự động khóa bài & chấm điểm khi về 00:00
+        }
+      }, 1000);
+    }
+
+    /* ==========================================================================
+       6. THUẬT TOÁN CHUẨN HÓA CHUỖI & CHẤM ĐIỂM THÔNG MINH (FLEXIBLE GRADING)
+       ========================================================================== */
+    function normalizeText(str) {
+      return str
+        .toLowerCase()
+        .trim()
+        .replace(/\s+/g, ' ')           // Gộp nhiều khoảng trắng liên tiếp thành 1
+        .replace(/[.,?!]+$/g, '')       // Bỏ dấu chấm, phẩy, chấm hỏi, chấm than ở cuối câu
+        .trim();
+    }
+
+    function handleManualSubmit() {
+      if (isSubmitted) return;
+
+      const nameVal = studentNameInput.value.trim();
+      if (!nameVal) {
+        alert('Vui lòng nhập Họ và tên học sinh (*) trước khi nộp bài!');
+        studentNameInput.focus();
+        return;
+      }
+
+      const confirmed = confirm('Em có chắc chắn muốn nộp bài và xem kết quả không? Sau khi nộp sẽ không thể chỉnh sửa đáp án.');
+      if (!confirmed) return;
+
+      gradeTest(false);
+    }
+
+    function gradeTest(isAutoTimeout) {
+      if (isSubmitted) return;
+      isSubmitted = true;
+      clearInterval(timerInterval);
+
+      let totalQuestions = 0;
+      let correctCount = 0;
+
+      quizSections.forEach((sec) => {
+        sec.questions.forEach((q) => {
+          totalQuestions++;
+          let isCorrect = false;
+          let userAnswerDisplay = '(Chưa trả lời)';
+
+          if (q.type === 'mcq' || q.type === 'tf') {
+            const checked = document.querySelector(`input[name="q_${q.id}"]:checked`);
+            if (checked) {
+              userAnswerDisplay = checked.value;
+              isCorrect = checked.value === q.correct;
+            }
+          } else if (q.type === 'text') {
+            const inp = document.getElementById(`input_q_${q.id}`);
+            const rawVal = inp ? inp.value : '';
+            if (rawVal.trim() !== '') {
+              userAnswerDisplay = rawVal.trim();
+              const normalizedUser = normalizeText(rawVal);
+              isCorrect = q.acceptedAnswers.some(
+                (ans) => normalizeText(ans) === normalizedUser
+              );
+            }
+          }
+
+          if (isCorrect) correctCount++;
+
+          // Cập nhật giao diện từng thẻ câu hỏi
+          const card = document.getElementById(`card_q_${q.id}`);
+          const expBox = document.getElementById(`exp_q_${q.id}`);
+          const statusEl = document.getElementById(`status_q_${q.id}`);
+
+          card.classList.add(isCorrect ? 'correct' : 'incorrect');
+          expBox.classList.add('visible');
+
+          if (isCorrect) {
+            statusEl.className = 'exp-status ok';
+            statusEl.textContent = '✔ Chính xác!';
+          } else {
+            statusEl.className = 'exp-status no';
+            statusEl.textContent = `✘ Chưa chính xác (Câu trả lời của em: ${userAnswerDisplay})`;
+          }
+        });
+      });
+
+      // Khóa toàn bộ ô nhập liệu, ô chọn và nút nộp bài
+      studentNameInput.disabled = true;
+      submitBtn.disabled = true;
+      submitBtn.textContent = 'ĐÃ NỘP BÀI';
+
+      document.querySelectorAll('input[type="radio"]').forEach((r) => (r.disabled = true));
+      document.querySelectorAll('.option-label').forEach((lbl) => lbl.classList.add('disabled'));
+      document.querySelectorAll('.text-answer-input').forEach((inp) => (inp.disabled = true));
+
+      // Xóa dữ liệu lưu tạm sau khi đã nộp bài thành công
+      clearProgress();
+
+      // Hiển thị Bảng điểm tổng kết ở đầu trang
+      const finalName = studentNameInput.value.trim() || 'Thí sinh (Tự động nộp khi hết giờ)';
+      const scale10Score = ((correctCount / totalQuestions) * 10).toFixed(2);
+
+      document.getElementById('resultStudentName').textContent = `Học sinh: ${finalName}`;
+      document.getElementById('resultScore').textContent =
+        `Đúng ${correctCount}/${totalQuestions} câu (${scale10Score} / 10 điểm)`;
+
+      scoreBoard.classList.add('visible');
+
+      // Cuộn mượt lên bảng điểm ở đầu trang
+      scoreBoard.scrollIntoView({ behavior: 'smooth', block: 'center' });
+    }
+
+    // Khởi chạy ứng dụng khi tải trang
+    renderQuiz();
+    startTimer();
+  </script>
+</body>
+</html>
